@@ -26,18 +26,19 @@ jobs:
       - run: npm ci
       - run: npm run build
 
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
       - name: Set up SSH
         run: |
           mkdir -p ~/.ssh
           echo "${{ secrets.DEPLOY_KEY }}" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
-
-      - name: Debug connection
-        run: |
-          echo "Host is: ${{ secrets.DEPLOY_HOST }}" | sed 's/./& /g'
-          curl -s https://api.ipify.org; echo " <- runner's public IP"
-          nc -vz -w 10 ${{ secrets.DEPLOY_HOST }} 22 || true
 
       - name: Deploy
         run: |

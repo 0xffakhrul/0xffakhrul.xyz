@@ -33,6 +33,12 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
 
+      - name: Debug connection
+        run: |
+          echo "Host is: ${{ secrets.DEPLOY_HOST }}" | sed 's/./& /g'
+          curl -s https://api.ipify.org; echo " <- runner's public IP"
+          nc -vz -w 10 ${{ secrets.DEPLOY_HOST }} 22 || true
+
       - name: Deploy
         run: |
           rsync -az --delete -e "ssh -i ~/.ssh/deploy_key" \
